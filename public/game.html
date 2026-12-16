@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      font-weight: 400;
+    }
+    p {
+      margin-bottom: 0;
+    }
+    #players {
+      margin-top: 3px;
+    }
+    button {
+        border: none;
+        background-color: #ECA2B3;
+        border-radius: 8px;
+        height: 30px;
+        width: 100px;
+    }
+    #info {
+      color: #77452F;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="info">Connecting…</h1>
+  <p>Players:</p>
+  <ul id="players"></ul>
+  <button onclick="sayHi()">Say Hi!</button>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const $ = id => document.getElementById(id);
+    // The lobby page saved who we are before sending us here
+    const saved = JSON.parse(sessionStorage.getItem("session") || "null");
+    if (!saved) {
+    $("info").textContent = "No saved game found. Go back to the lobby and join a room first.";
+    } else {
+    // This page has a brand new connection, so tell the server who we are.
+    // (Also runs again after any automatic reconnect.)
+    socket.on("connect", () => {
+      socket.emit("enterGame", saved, reply => {
+        if (reply.error) {
+          $("info").textContent = "Couldn't join the game: " + reply.error;
+          return;
+        }
+        $("info").textContent = `Game: ${saved.code}`;
+
+        $("players").innerHTML = "";
+        for (const name of reply.players) {
+          const li = document.createElement("li");
+          li.textContent = name;
+          $("players").appendChild(li);
+        }
+      });
+    });
+    }
+
+    function sayHi() {
+      socket.emit("sayHi");
+    }
+
+    socket.on("someoneSaidHi", name => {
+      console.log(`${name} says hi!`);
+    });
+  </script>
+</body>
+</html>

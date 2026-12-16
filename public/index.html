@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loby</title>
+  <style>
+    #range {
+        appearance: none;
+        height: 22px;
+        cursor: pointer;
+        width: 20vw;
+    }
+    #range::-webkit-slider-runnable-track {
+        height: 15px;
+        background: #cbd5e1;
+        border-radius: 31px;
+    }
+    #range::-webkit-slider-thumb {
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        margin-top: -3.5px;
+        background: #ECA2B3;
+        border-radius: 50%;
+    }
+    input[type="text"] {
+        border: none;
+        border-bottom: 2px solid #ECA2B3;
+        width: 100%;
+    }
+    input:focus {
+        outline: none;
+    }
+    .gameOptions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    .gameOptions span {
+        font-size: 16px;
+        font-family: Arial, sans-serif;
+        font-weight: 400;
+        color: grey;
+    }
+    button {
+        border: none;
+        background-color: #ECA2B3;
+        border-radius: 8px;
+        height: 30px;
+        width: 100%;
+        font-family: Arial, sans-serif;
+        font-weight: 400;
+    }
+    #join {
+        display: none;
+        gap: 6px;
+    }
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+    }
+    #contaner {
+        height: 150px;
+        padding: 20px;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .option {
+        width: 100%;
+    }
+    #error {
+        font-size: 16px;
+        font-family: Arial, sans-serif;
+        font-weight: 400;
+        color: grey;
+    }
+    #codeInput {
+        text-transform: uppercase;
+    }
+    #error {
+        margin: 5px;
+    }
+  </style>
+</head>
+<body>
+    <div id="container">
+        <input type="text" placeholder="NAME" id="nameInput" autocomplete="off">
+        <div class="gameOptions">
+            <span>HOST GAME</span>
+            <input type="range" min="1" max="3" id="range" value="2">
+            <span>JOIN GAME</span>
+        </div>
+        <div id="host" class="option" hidden>
+            <button id="createGame">START GAME</button>
+        </div>
+        <div id="join" class="option" hidden>
+            <input type="text" placeholder="GAME CODE" id="codeInput" autocomplete="off">
+            <button id="joinGame">JOIN GAME</button>
+            <p id="error"></p>
+        </div>
+    </div>
+    <div id="room" hidden>
+        <h2>GAME: <span id="roomCode"></span></h2>
+        <ul id="players"></ul>
+        <button id="start" class="hidden">START GAME</button>
+    </div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="client.js"></script>
+    <script>
+        let slider = document.getElementById('range');
+        let previousValue = slider.value;
+        slider.addEventListener('input', () => {
+            let value = Number(slider.value);
+            if (value === 2) {
+                slider.value = previousValue;
+            } else {
+                previousValue = value;
+            }
+            if (value == 1) {
+                document.getElementById('host').style.display = 'block';
+                document.getElementById('join').style.display = 'none';
+            }
+            else if (value == 3) {
+                document.getElementById('host').style.display = 'none';
+                document.getElementById('join').style.display = 'grid';
+            }
+        });
+    </script>
+</body>
+</html>
